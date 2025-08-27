@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Chatbot Heladería - Feria de Ciencias</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body {
+      margin: 0; font-family: Arial, sans-serif; 
+      background: linear-gradient(120deg, #ffdde1, #ee9ca7);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      height: 100vh;
+    }
+    .chat-container {
+      width: 90%; max-width: 600px;
+      background: #fff; border-radius: 15px; box-shadow: 0 5px 25px rgba(0,0,0,0.2);
+      padding: 20px; display: flex; flex-direction: column; height: 80vh;
+    }
+    .messages { flex: 1; overflow-y: auto; margin-bottom: 10px; }
+    .msg { padding: 8px 12px; border-radius: 12px; margin: 6px 0; max-width: 75%; }
+    .bot { background: #f1f1f1; align-self: flex-start; }
+    .user { background: #ff6f61; color: white; align-self: flex-end; }
+    .input-area { display: flex; gap: 8px; }
+    input { flex: 1; padding: 10px; border-radius: 8px; border: 1px solid #ccc; }
+    button { padding: 10px 16px; border: none; border-radius: 8px; background: #ff6f61; color: white; cursor: pointer; }
+    button:hover { background: #ff3b2e; }
+    .media { margin: 10px 0; text-align: center; }
+    .media img, .media video { width: 100%; border-radius: 10px; }
+  </style>
+</head>
+<body>
+  <div class="chat-container">
+    <div class="messages" id="messages"></div>
+    <div class="input-area">
+      <input type="text" id="userInput" placeholder="Escribe algo...">
+      <button onclick="sendMessage()">Enviar</button>
+    </div>
+  </div>
+
+  <script>
+    const messages = document.getElementById("messages");
+    const synth = window.speechSynthesis;
+
+    function addMessage(text, sender, media=null) {
+      const div = document.createElement("div");
+      div.className = `msg ${sender}`;
+      div.innerText = text;
+      messages.appendChild(div);
+
+      if(media){
+        const mediaDiv = document.createElement("div");
+        mediaDiv.className = "media";
+        mediaDiv.innerHTML = media;
+        messages.appendChild(mediaDiv);
+      }
+
+      messages.scrollTop = messages.scrollHeight;
+      if(sender === "bot") speak(text);
+    }
+
+    function speak(text){
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = "es-ES";
+      synth.speak(utter);
+    }
+
+    function sendMessage() {
+      const input = document.getElementById("userInput");
+      const text = input.value.trim();
+      if(!text) return;
+      addMessage(text, "user");
+      input.value = "";
+
+      let response = "No entendí tu consulta 🤔 ¿Quieres saber sobre nuestros helados?";
+      let media = null;
+
+      if(/hola/i.test(text)) {
+        response = "¡Hola! Bienvenido a Helados Delicias 🍦 ¿Querés probar nuestros sabores?";
+        media = `<img src="https://i.imgur.com/zyR2tI4.jpg" alt="helados">`;
+      }
+      else if(/sabores|gusto/i.test(text)) {
+        response = "Tenemos frutilla, chocolate, dulce de leche, menta granizada y más 😋";
+        media = `<img src="https://i.imgur.com/zj9wQ4F.jpg" alt="sabores">`;
+      }
+      else if(/promoción|promo/i.test(text)) {
+        response = "¡Hoy 2x1 en cucuruchos hasta las 20 hs! 🎉";
+        media = `<video autoplay muted loop><source src="https://cdn.pixabay.com/vimeo/365166182/helado-17895.mp4?width=640" type="video/mp4"></video>`;
+      }
+      else if(/dirección|donde/i.test(text)) {
+        response = "Estamos en Av. Siempre Viva 123, Arguello Lourdes 📍";
+        media = `<img src="https://i.imgur.com/UG8WQAr.png" alt="mapa">`;
+      }
+
+      setTimeout(() => addMessage(response, "bot", media), 500);
+    }
+  </script>
+</body>
+</html>
